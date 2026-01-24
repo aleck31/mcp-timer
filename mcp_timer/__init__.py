@@ -44,7 +44,7 @@ async def wait_until(target_time: str, next_day_if_passed: bool = False) -> str:
         return f"Invalid time format: {e}"
 
 def main():
-    mcp.run()
+    mcp.run(transport="stdio")
 
 if __name__ == "__main__":
     main()
