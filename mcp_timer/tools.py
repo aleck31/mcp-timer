@@ -111,3 +111,49 @@ async def countdown(seconds: int, interval: int = 60, ctx: Context = None) -> st
         f"Countdown complete ({seconds}s), "
         f"current time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
     )
+
+
+async def timeout_guard(seconds: int, message: str = "Operation timed out") -> str:
+    """Wait for specified seconds, then return a timeout message.
+
+    Use as a deadline signal: start this alongside another operation,
+    and if this returns first, the other operation has exceeded its time budget.
+
+    Args:
+        seconds: Maximum seconds to wait before signaling timeout
+        message: Custom timeout message
+    """
+    if seconds <= 0:
+        return "Timeout seconds must be positive"
+
+    await asyncio.sleep(seconds)
+    return f"TIMEOUT after {seconds}s: {message} (at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')})"
+
+
+def timestamp(fmt: str = "iso", offset_seconds: int = 0) -> str:
+    """Get current time in various formats, with optional offset.
+
+    Args:
+        fmt: Output format - 'iso', 'unix', 'date', 'time', or a strftime pattern (e.g. '%Y/%m/%d')
+        offset_seconds: Offset from now in seconds (positive=future, negative=past)
+    """
+    now = datetime.now() + timedelta(seconds=offset_seconds)
+
+    formats = {
+        "iso": lambda: now.isoformat(),
+        "unix": lambda: str(int(now.timestamp())),
+        "date": lambda: now.strftime("%Y-%m-%d"),
+        "time": lambda: now.strftime("%H:%M:%S"),
+    }
+
+    if fmt in formats:
+        result = formats[fmt]()
+    else:
+        try:
+            result = now.strftime(fmt)
+        except ValueError as e:
+            return f"Invalid format: {e}"
+
+    if offset_seconds:
+        return f"{result} (offset {offset_seconds:+d}s from now)"
+    return result

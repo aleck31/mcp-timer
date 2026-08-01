@@ -1,12 +1,13 @@
 [project]
 name = "mcp-timer"
-version = "0.2.1"
+version = "0.2.2"
 description = "MCP Timer Server - Wait and scheduled timing tools for AI agents"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13"
 dependencies = ["mcp[cli]>=2,<3", "croniter>=6.0.0"]
-keywords = ["mcp", "timer", "ai", "agent"]
+keywords = ["mcp", "timer", "ai", "agent", "cron", "scheduling"]
+authors = [{ name = "aleck31" }]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -16,6 +17,8 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/aleck31/mcp-timer"
+Repository = "https://github.com/aleck31/mcp-timer"
+Issues = "https://github.com/aleck31/mcp-timer/issues"
 
 [project.scripts]
 mcp-timer = "mcp_timer:main"
