@@ -1,11 +1,11 @@
 [project]
 name = "mcp-timer"
-version = "0.1.2"
+version = "0.2.0"
 description = "MCP Timer Server - Wait and scheduled timing tools for AI agents"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.13"
-dependencies = ["mcp[cli]>=2,<3"]
+dependencies = ["mcp[cli]>=2,<3", "croniter>=6.0.0"]
 keywords = ["mcp", "timer", "ai", "agent"]
 classifiers = [
     "Development Status :: 4 - Beta",

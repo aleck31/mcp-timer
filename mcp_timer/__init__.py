@@ -3,9 +3,11 @@
 
 import asyncio
 from datetime import datetime, timedelta
+
+from croniter import croniter
 from mcp.server import MCPServer
 
-mcp = MCPServer("timer", version="0.1.2")
+mcp = MCPServer("timer", version="0.2.0")
 
 
 @mcp.tool()
@@ -44,6 +46,43 @@ async def wait_until(target_time: str, next_day_if_passed: bool = False) -> str:
         return f"Reached {target_time}, current time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
     except ValueError as e:
         return f"Invalid time format: {e}"
+
+
+@mcp.tool()
+async def cron_wait(expression: str, timeout_seconds: int = 86400) -> str:
+    """Wait until the next time matching a cron expression.
+
+    Supports standard 5-field cron syntax: minute hour day month weekday
+    Examples:
+        '*/5 * * * *'      - every 5 minutes
+        '0 9 * * MON-FRI'  - 9:00 AM on weekdays
+        '30 */2 * * *'     - half past every 2 hours
+        '0 0 1 * *'        - midnight on the 1st of each month
+
+    Args:
+        expression: Cron expression (5 fields: minute hour day month weekday)
+        timeout_seconds: Maximum seconds to wait (default: 86400 = 24h)
+    """
+    now = datetime.now()
+
+    if not croniter.is_valid(expression):
+        return f"Invalid cron expression: '{expression}'"
+
+    cron = croniter(expression, now)
+    next_time = cron.get_next(datetime)
+    wait_secs = (next_time - now).total_seconds()
+
+    if wait_secs > timeout_seconds:
+        return (
+            f"Next match is {next_time.strftime('%Y-%m-%d %H:%M:%S')}, "
+            f"which is {wait_secs:.0f}s away (exceeds timeout of {timeout_seconds}s)"
+        )
+
+    await asyncio.sleep(wait_secs)
+    return (
+        f"Cron '{expression}' matched, "
+        f"current time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
+    )
 
 
 def main():
