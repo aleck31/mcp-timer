@@ -3,9 +3,10 @@
 
 import asyncio
 from datetime import datetime, timedelta
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 
-mcp = FastMCP("timer")
+mcp = MCPServer("timer", version="0.1.2")
+
 
 @mcp.tool()
 async def wait(seconds: int) -> str:
@@ -13,10 +14,11 @@ async def wait(seconds: int) -> str:
     await asyncio.sleep(seconds)
     return f"Waited {seconds} seconds, current time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
 
+
 @mcp.tool()
 async def wait_until(target_time: str, next_day_if_passed: bool = False) -> str:
     """Wait until specified time (format: HH:MM:SS or YYYY-MM-DD HH:MM:SS)
-    
+
     Args:
         target_time: Target time
         next_day_if_passed: If time has passed, wait until same time tomorrow (only for HH:MM:SS format)
@@ -36,15 +38,17 @@ async def wait_until(target_time: str, next_day_if_passed: bool = False) -> str:
             target = datetime.strptime(target_time, "%Y-%m-%d %H:%M:%S")
             if target <= now:
                 return f"Target time {target_time} has passed, current time: {now.strftime('%Y-%m-%d %H:%M:%S')}"
-        
+
         wait_seconds = (target - now).total_seconds()
         await asyncio.sleep(wait_seconds)
         return f"Reached {target_time}, current time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
     except ValueError as e:
         return f"Invalid time format: {e}"
 
+
 def main():
     mcp.run(transport="stdio")
+
 
 if __name__ == "__main__":
     main()
